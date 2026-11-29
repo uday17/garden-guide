@@ -386,65 +386,245 @@ window.PLANT_IMAGES = {
                     "artist":  "No machine-readable author provided. MPF assumed (based on copyright claims).",
                     "license":  "CC BY 2.5"
                 },
-    "Chinese Money Plant":  "assets/images/plant-chinese-money-plant.jpg",
-    "Baby Rubber Plant":  "assets/images/plant-baby-rubber-plant.jpg",
-    "Calathea":  "assets/images/plant-calathea.jpg",
-    "Prayer Plant":  "assets/images/plant-prayer-plant.jpg",
-    "Alocasia":  "assets/images/plant-alocasia.jpg",
-    "Anthurium":  "assets/images/plant-anthurium.jpg",
-    "Bird of Paradise":  "assets/images/plant-bird-of-paradise.jpg",
-    "Fiddle Leaf Fig":  "assets/images/plant-fiddle-leaf-fig.jpg",
-    "Parlor Palm":  "assets/images/plant-parlor-palm.jpg",
-    "Cast Iron Plant":  "assets/images/plant-cast-iron-plant.jpg",
-    "Flaming Katy":  "assets/images/plant-flaming-katy.jpg",
-    "Agave":  "assets/images/plant-agave.jpg",
-    "Jelly Bean Plant":  "assets/images/plant-jelly-bean-plant.jpg",
-    "Elephant Bush":  "assets/images/plant-elephant-bush.jpg",
-    "Prickly Pear":  "assets/images/plant-prickly-pear.jpg",
-    "Haworthia":  "assets/images/plant-haworthia.jpg",
-    "Sedum":  "assets/images/plant-sedum.jpg",
-    "Crown of Thorns":  "assets/images/plant-crown-of-thorns.jpg",
-    "Wax Plant":  "assets/images/plant-wax-plant.jpg",
-    "Bleeding Heart Vine":  "assets/images/plant-bleeding-heart-vine.jpg",
-    "Black-eyed Susan Vine":  "assets/images/plant-black-eyed-susan-vine.jpg",
-    "Japanese Honeysuckle":  "assets/images/plant-japanese-honeysuckle.jpg",
-    "Grape Vine":  "assets/images/plant-grape-vine.jpg",
-    "Trumpet Vine":  "assets/images/plant-trumpet-vine.jpg",
-    "Lemongrass":  "assets/images/plant-lemongrass.jpg",
-    "Bay Laurel":  "assets/images/plant-bay-laurel.jpg",
-    "Tarragon":  "assets/images/plant-tarragon.jpg",
-    "Dill":  "assets/images/plant-dill.jpg",
-    "Fennel":  "assets/images/plant-fennel.jpg",
-    "Ginger":  "assets/images/plant-ginger.jpg",
-    "Turmeric":  "assets/images/plant-turmeric.jpg",
-    "Potato":  "assets/images/plant-potato.jpg",
-    "Onion":  "assets/images/plant-onion.jpg",
-    "Garlic":  "assets/images/plant-garlic.jpg",
-    "Green Bean":  "assets/images/plant-green-bean.jpg",
-    "Pea":  "assets/images/plant-pea.jpg",
-    "Pumpkin":  "assets/images/plant-pumpkin.jpg",
-    "Radish":  "assets/images/plant-radish.jpg",
-    "Beetroot":  "assets/images/plant-beetroot.jpg",
-    "Phalaenopsis Orchid":  "assets/images/plant-phalaenopsis-orchid.jpg",
-    "Tulip":  "assets/images/plant-tulip.jpg",
-    "Daffodil":  "assets/images/plant-daffodil.jpg",
-    "Iris":  "assets/images/plant-iris.jpg",
-    "Peony":  "assets/images/plant-peony.jpg",
-    "Geranium":  "assets/images/plant-geranium.jpg",
-    "Hosta":  "assets/images/plant-hosta.jpg",
-    "Lily":  "assets/images/plant-lily.jpg",
-    "Apple":  "assets/images/plant-apple.jpg",
-    "Mango":  "assets/images/plant-mango.jpg",
-    "Orange":  "assets/images/plant-orange.jpg",
-    "Papaya":  "assets/images/plant-papaya.jpg",
-    "Pineapple":  "assets/images/plant-pineapple.jpg",
-    "Fig":  "assets/images/plant-fig.jpg",
-    "Teak":  "assets/images/plant-teak.jpg",
-    "Sandalwood":  "assets/images/plant-sandalwood.jpg",
-    "Peepal":  "assets/images/plant-peepal.jpg",
-    "Banyan":  "assets/images/plant-banyan.jpg",
-    "English Oak":  "assets/images/plant-english-oak.jpg",
-    "Japanese Maple":  "assets/images/plant-japanese-maple.jpg",
-    "Gardenia":  "assets/images/plant-gardenia.jpg"
+    "Chinese Money Plant":  {
+                                "file":  "assets/images/plant-chinese-money-plant.jpg",
+                                "title":  "Chinese Money Plant"
+                            },
+    "Baby Rubber Plant":  {
+                              "file":  "assets/images/plant-baby-rubber-plant.jpg",
+                              "title":  "Baby Rubber Plant"
+                          },
+    "Calathea":  {
+                     "file":  "assets/images/plant-calathea.jpg",
+                     "title":  "Calathea"
+                 },
+    "Prayer Plant":  {
+                         "file":  "assets/images/plant-prayer-plant.jpg",
+                         "title":  "Prayer Plant"
+                     },
+    "Alocasia":  {
+                     "file":  "assets/images/plant-alocasia.jpg",
+                     "title":  "Alocasia"
+                 },
+    "Anthurium":  {
+                      "file":  "assets/images/plant-anthurium.jpg",
+                      "title":  "Anthurium"
+                  },
+    "Bird of Paradise":  {
+                             "file":  "assets/images/plant-bird-of-paradise.jpg",
+                             "title":  "Bird of Paradise"
+                         },
+    "Fiddle Leaf Fig":  {
+                            "file":  "assets/images/plant-fiddle-leaf-fig.jpg",
+                            "title":  "Fiddle Leaf Fig"
+                        },
+    "Parlor Palm":  {
+                        "file":  "assets/images/plant-parlor-palm.jpg",
+                        "title":  "Parlor Palm"
+                    },
+    "Cast Iron Plant":  {
+                            "file":  "assets/images/plant-cast-iron-plant.jpg",
+                            "title":  "Cast Iron Plant"
+                        },
+    "Flaming Katy":  {
+                         "file":  "assets/images/plant-flaming-katy.jpg",
+                         "title":  "Flaming Katy"
+                     },
+    "Agave":  {
+                  "file":  "assets/images/plant-agave.jpg",
+                  "title":  "Agave"
+              },
+    "Jelly Bean Plant":  {
+                             "file":  "assets/images/plant-jelly-bean-plant.jpg",
+                             "title":  "Jelly Bean Plant"
+                         },
+    "Elephant Bush":  {
+                          "file":  "assets/images/plant-elephant-bush.jpg",
+                          "title":  "Elephant Bush"
+                      },
+    "Prickly Pear":  {
+                         "file":  "assets/images/plant-prickly-pear.jpg",
+                         "title":  "Prickly Pear"
+                     },
+    "Haworthia":  {
+                      "file":  "assets/images/plant-haworthia.jpg",
+                      "title":  "Haworthia"
+                  },
+    "Sedum":  {
+                  "file":  "assets/images/plant-sedum.jpg",
+                  "title":  "Sedum"
+              },
+    "Crown of Thorns":  {
+                            "file":  "assets/images/plant-crown-of-thorns.jpg",
+                            "title":  "Crown of Thorns"
+                        },
+    "Wax Plant":  {
+                      "file":  "assets/images/plant-wax-plant.jpg",
+                      "title":  "Wax Plant"
+                  },
+    "Bleeding Heart Vine":  {
+                                "file":  "assets/images/plant-bleeding-heart-vine.jpg",
+                                "title":  "Bleeding Heart Vine"
+                            },
+    "Black-eyed Susan Vine":  {
+                                  "file":  "assets/images/plant-black-eyed-susan-vine.jpg",
+                                  "title":  "Black-eyed Susan Vine"
+                              },
+    "Japanese Honeysuckle":  {
+                                 "file":  "assets/images/plant-japanese-honeysuckle.jpg",
+                                 "title":  "Japanese Honeysuckle"
+                             },
+    "Grape Vine":  {
+                       "file":  "assets/images/plant-grape-vine.jpg",
+                       "title":  "Grape Vine"
+                   },
+    "Trumpet Vine":  {
+                         "file":  "assets/images/plant-trumpet-vine.jpg",
+                         "title":  "Trumpet Vine"
+                     },
+    "Lemongrass":  {
+                       "file":  "assets/images/plant-lemongrass.jpg",
+                       "title":  "Lemongrass"
+                   },
+    "Bay Laurel":  {
+                       "file":  "assets/images/plant-bay-laurel.jpg",
+                       "title":  "Bay Laurel"
+                   },
+    "Tarragon":  {
+                     "file":  "assets/images/plant-tarragon.jpg",
+                     "title":  "Tarragon"
+                 },
+    "Dill":  {
+                 "file":  "assets/images/plant-dill.jpg",
+                 "title":  "Dill"
+             },
+    "Fennel":  {
+                   "file":  "assets/images/plant-fennel.jpg",
+                   "title":  "Fennel"
+               },
+    "Ginger":  {
+                   "file":  "assets/images/plant-ginger.jpg",
+                   "title":  "Ginger"
+               },
+    "Turmeric":  {
+                     "file":  "assets/images/plant-turmeric.jpg",
+                     "title":  "Turmeric"
+                 },
+    "Potato":  {
+                   "file":  "assets/images/plant-potato.jpg",
+                   "title":  "Potato"
+               },
+    "Onion":  {
+                  "file":  "assets/images/plant-onion.jpg",
+                  "title":  "Onion"
+              },
+    "Garlic":  {
+                   "file":  "assets/images/plant-garlic.jpg",
+                   "title":  "Garlic"
+               },
+    "Green Bean":  {
+                       "file":  "assets/images/plant-green-bean.jpg",
+                       "title":  "Green Bean"
+                   },
+    "Pea":  {
+                "file":  "assets/images/plant-pea.jpg",
+                "title":  "Pea"
+            },
+    "Pumpkin":  {
+                    "file":  "assets/images/plant-pumpkin.jpg",
+                    "title":  "Pumpkin"
+                },
+    "Radish":  {
+                   "file":  "assets/images/plant-radish.jpg",
+                   "title":  "Radish"
+               },
+    "Beetroot":  {
+                     "file":  "assets/images/plant-beetroot.jpg",
+                     "title":  "Beetroot"
+                 },
+    "Phalaenopsis Orchid":  {
+                                "file":  "assets/images/plant-phalaenopsis-orchid.jpg",
+                                "title":  "Phalaenopsis Orchid"
+                            },
+    "Tulip":  {
+                  "file":  "assets/images/plant-tulip.jpg",
+                  "title":  "Tulip"
+              },
+    "Daffodil":  {
+                     "file":  "assets/images/plant-daffodil.jpg",
+                     "title":  "Daffodil"
+                 },
+    "Iris":  {
+                 "file":  "assets/images/plant-iris.jpg",
+                 "title":  "Iris"
+             },
+    "Peony":  {
+                  "file":  "assets/images/plant-peony.jpg",
+                  "title":  "Peony"
+              },
+    "Geranium":  {
+                     "file":  "assets/images/plant-geranium.jpg",
+                     "title":  "Geranium"
+                 },
+    "Hosta":  {
+                  "file":  "assets/images/plant-hosta.jpg",
+                  "title":  "Hosta"
+              },
+    "Lily":  {
+                 "file":  "assets/images/plant-lily.jpg",
+                 "title":  "Lily"
+             },
+    "Apple":  {
+                  "file":  "assets/images/plant-apple.jpg",
+                  "title":  "Apple"
+              },
+    "Mango":  {
+                  "file":  "assets/images/plant-mango.jpg",
+                  "title":  "Mango"
+              },
+    "Orange":  {
+                   "file":  "assets/images/plant-orange.jpg",
+                   "title":  "Orange"
+               },
+    "Papaya":  {
+                   "file":  "assets/images/plant-papaya.jpg",
+                   "title":  "Papaya"
+               },
+    "Pineapple":  {
+                      "file":  "assets/images/plant-pineapple.jpg",
+                      "title":  "Pineapple"
+                  },
+    "Fig":  {
+                "file":  "assets/images/plant-fig.jpg",
+                "title":  "Fig"
+            },
+    "Teak":  {
+                 "file":  "assets/images/plant-teak.jpg",
+                 "title":  "Teak"
+             },
+    "Sandalwood":  {
+                       "file":  "assets/images/plant-sandalwood.jpg",
+                       "title":  "Sandalwood"
+                   },
+    "Peepal":  {
+                   "file":  "assets/images/plant-peepal.jpg",
+                   "title":  "Peepal"
+               },
+    "Banyan":  {
+                   "file":  "assets/images/plant-banyan.jpg",
+                   "title":  "Banyan"
+               },
+    "English Oak":  {
+                        "file":  "assets/images/plant-english-oak.jpg",
+                        "title":  "English Oak"
+                    },
+    "Japanese Maple":  {
+                           "file":  "assets/images/plant-japanese-maple.jpg",
+                           "title":  "Japanese Maple"
+                       },
+    "Gardenia":  {
+                     "file":  "assets/images/plant-gardenia.jpg",
+                     "title":  "Gardenia"
+                 }
 }
 ;
