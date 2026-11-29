@@ -582,27 +582,83 @@ window.INDIA_NATIVE = [
     }
 ]
 ;
-/* Render the India-native collection on the plant library page */
+
+/* Render the India-native collection with the same card design as the main library */
 (function () {
   "use strict";
   const grid = document.getElementById("indiaNativeGrid");
   if (!grid || !window.INDIA_NATIVE) return;
-  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   })[c]);
-  grid.innerHTML = window.INDIA_NATIVE.map((p) => `
-    <article class="card card--hover">
-      ${p.image ? `<img class="card__photo" src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">` : ""}
-      <span class="pill">${esc(p.use)}</span>
-      <h3 style="margin-top:.7rem">${esc(p.name)}</h3>
-      <p class="small muted mb-0"><em>${esc(p.botanical)}</em></p>
-      <p class="small" style="margin-top:.7rem"><strong>Benefits:</strong> ${esc(p.benefit)}</p>
-      <dl class="kv" style="margin-top:.8rem">
-        <div><dt>Light</dt><dd>${esc(p.light)}</dd></div>
-        <div><dt>Water</dt><dd>${esc(p.water)}</dd></div>
-        <div><dt>Height</dt><dd>${esc(p.height)}</dd></div>
-      </dl>
-    </article>`).join("");
+
+  const KEY = "gardening.savedPlants";
+  const saved = () => {
+    try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { return []; }
+  };
+
+  grid.innerHTML = window.INDIA_NATIVE.map((p) => {
+    const isSaved = saved().indexOf(p.name) !== -1;
+    const care = `Gives its best with ${esc(p.light.toLowerCase())} and ${esc(p.water.toLowerCase())}. Mature size: ${esc(p.height)}.`;
+    const commons = "https://commons.wikimedia.org/wiki/Special:MediaSearch?type=image&search=" + encodeURIComponent(p.name);
+    return `
+      <article class="plant" style="--tint:#dcefdc">
+        <div class="plant__photo">
+          <img src="${esc(p.image)}" alt="${esc(p.name)} (${esc(p.botanical)})" loading="lazy" width="600" height="375"
+               title="Photo from Wikimedia Commons">
+          <span class="plant__glyph" aria-hidden="true">🌿</span>
+          <a class="plant__credit" href="${esc(commons)}" target="_blank" rel="noopener noreferrer"
+             title="Find this plant's photos on Wikimedia Commons"
+             aria-label="Image source for ${esc(p.name)}">ⓘ</a>
+        </div>
+        <div class="plant__top">
+          <div class="plant__title">
+            <h3>${esc(p.name)}</h3>
+            <p class="plant__bot">${esc(p.botanical)}</p>
+          </div>
+        </div>
+        <div class="plant__body">
+          <span class="pill pill--muted">${esc(p.use)}</span>
+          <dl class="plant__specs">
+            <div><dt>Light</dt><dd>${esc(p.light)}</dd></div>
+            <div><dt>Water</dt><dd>${esc(p.water)}</dd></div>
+            <div><dt>Height</dt><dd>${esc(p.height)}</dd></div>
+            <div><dt>Use</dt><dd>${esc(p.use)}</dd></div>
+          </dl>
+          <details>
+            <summary>Care note</summary>
+            <p>${care}</p>
+          </details>
+          <details class="plant__benefit">
+            <summary>✨ Benefits &amp; uses</summary>
+            <p>${esc(p.benefit)}</p>
+          </details>
+          <div class="plant__foot">
+            <button class="save-btn" type="button" data-save="${esc(p.name)}" aria-pressed="${isSaved}">
+              ${isSaved ? "✓ In my plan" : "+ Add to my plan"}
+            </button>
+          </div>
+        </div>
+      </article>`;
+  }).join("");
+
+  grid.querySelectorAll(".save-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const name = btn.getAttribute("data-save");
+      let list = saved();
+      if (list.indexOf(name) === -1) {
+        list.push(name);
+        btn.textContent = "✓ In my plan";
+        btn.setAttribute("aria-pressed", "true");
+      } else {
+        list = list.filter((n) => n !== name);
+        btn.textContent = "+ Add to my plan";
+        btn.setAttribute("aria-pressed", "false");
+      }
+      try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {}
+    });
+  });
+
   const count = document.getElementById("indiaNativeCount");
   if (count) count.textContent = window.INDIA_NATIVE.length + " plants shown";
 })();
