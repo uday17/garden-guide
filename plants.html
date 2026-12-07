@@ -237,6 +237,44 @@
   </div>
 </section>
 
+
+<!-- ================= WORLD SPECIES DIRECTORY ================= -->
+<section class="section" id="worldSpecies">
+  <div class="wrap">
+    <span class="eyebrow">Worldwide species directory</span>
+    <h2>50,000+ India species — and 499,000+ worldwide</h2>
+    <p class="lede">Search the full country-by-country species list here, or open the
+      <a href="world-flora.html">dedicated World Flora page</a> for more room.</p>
+    <div class="callout callout--info" style="margin-top:1.25rem">
+      <span class="callout__icon" aria-hidden="true">ℹ️</span>
+      <div><p><strong>These are species recorded in each country</strong> from open GBIF data — not a verified native-only
+        checklist, and without photos or care instructions. For growing advice, use the 115 fully described plants above
+        and the <a href="#indiaNative">India-native collection</a>.</p></div>
+    </div>
+
+    <div class="filterbar" style="margin-top:1.5rem">
+      <div class="filterbar__row">
+        <div class="field">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <label class="sr-only" for="floraSearch">Search world species</label>
+          <input class="input" id="floraSearch" type="search" placeholder="Search a scientific name…" autocomplete="off">
+        </div>
+        <label class="sr-only" for="floraCountry">Choose a country</label>
+        <select class="select" id="floraCountry"><option value="all">All countries</option></select>
+        <span class="result-count" id="floraCount" aria-live="polite">Loading…</span>
+      </div>
+    </div>
+
+    <ul class="flora-list" id="floraResults"></ul>
+    <div class="flora-pager">
+      <button class="btn btn--ghost btn--sm" type="button" id="floraPrev">← Previous</button>
+      <span id="floraPage"></span>
+      <button class="btn btn--ghost btn--sm" type="button" id="floraNext">Next →</button>
+    </div>
+    <p style="margin-top:1.25rem"><a class="btn btn--ghost" href="world-flora.html">Open full World Flora directory →</a></p>
+  </div>
+</section>
+
 </main>
 
 <footer class="footer">
@@ -262,6 +300,8 @@
 <script src="assets/js/plant-benefits.js" defer></script>
 <script src="assets/js/india-native.js" defer></script>
 <script src="assets/js/plant-origins.js" defer></script>
+<script src="assets/js/world-flora.js" defer></script>
+<script src="assets/js/world-flora-view.js" defer></script>
 <script src="assets/js/app.js" defer></script>
 </body>
 </html>
