@@ -68,7 +68,7 @@
       <div>
         <p><strong>What this list is — and isn't.</strong> These names come from open GBIF occurrence records: they show
           plant species <em>recorded</em> in each country, not a verified native-only checklist, and they do not include
-          photos or care instructions. For growing advice, use the <a href="plants.html">curated plant library</a>
+          photos or care instructions. ✓ Native record marks a species that GBIF flags as native; no badge means unverified, not non-native. For growing advice, use the <a href="plants.html">curated plant library</a>
           (115 fully described plants) and the <a href="plants.html#indiaNative">India-native collection</a>.</p>
       </div>
     </div>
@@ -83,6 +83,7 @@
         </div>
         <label class="sr-only" for="floraCountry">Choose a country</label>
         <select class="select" id="floraCountry"><option value="all">All countries</option></select>
+        <label class="small muted" style="display:inline-flex;gap:.4rem;align-items:center"><input type="checkbox" id="floraNativeOnly"> Native-verified only</label>
         <span class="result-count" id="floraCount" aria-live="polite">Loading…</span>
       </div>
     </div>
@@ -119,6 +120,7 @@
 </footer>
 
 <button class="to-top" id="toTop" type="button" aria-label="Back to top"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+<script src="assets/js/native-status.js" defer></script>
 <script src="assets/js/world-flora.js" defer></script>
 <script src="assets/js/world-flora-view.js" defer></script>
 <script src="assets/js/app.js" defer></script>
