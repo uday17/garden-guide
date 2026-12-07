@@ -160,6 +160,8 @@
     const fromQuery = new URLSearchParams(window.location.search).get("q");
     if (fromQuery && search) search.value = fromQuery;
     const difficulty = $("#difficultyFilter");
+    const countrySel = $("#countryFilter");
+    const waterSel = $("#waterFilter");
     const count = $("#resultCount");
     const chips = $$("[data-cat]");
     const whereChips = $$("[data-where]");
@@ -170,6 +172,14 @@
     const difficultyLabel = (n) =>
       n === 1 ? "Easy" : n === 2 ? "Moderate" : "Demanding";
 
+    function waterBucket(w) {
+      const s = (w || "").toLowerCase();
+      if (/daily|every day|keep .*moist|twice weekly/.test(s)) return "daily";
+      if (/2.?3|3.?4|every 3 days|every 2 days/.test(s)) return "2-4";
+      if (/weekly|7.?10|10.?14/.test(s)) return "weekly";
+      return "low";
+    }
+
     const saved = () => store.get(KEY_PLANTS, []);
     const isSaved = (name) => saved().indexOf(name) !== -1;
 
@@ -179,6 +189,7 @@
         .join("");
       const img = window.PLANT_IMAGES && window.PLANT_IMAGES[p.name];
       const benefit = window.PLANT_BENEFITS && window.PLANT_BENEFITS[p.name];
+      const origin = (window.PLANT_ORIGINS && window.PLANT_ORIGINS[p.name]) || "";
       const photo = img
         ? `<div class="plant__photo">
              <img src="${esc(img.file)}" alt="${esc(p.name)} — ${esc(p.botanical)}"
@@ -202,6 +213,7 @@
           </div>
           <div class="plant__body">
             <span class="pill pill--muted">${esc(p.category)}</span>
+            ${origin ? `<span class="pill pill--sky">🌍 ${esc(origin)}</span>` : ""}
             <dl class="plant__specs">
               <div><dt>Light</dt><dd>${esc(p.light)}</dd></div>
               <div><dt>Water</dt><dd>${esc(p.water)}</dd></div>
@@ -231,14 +243,19 @@
     function render() {
       const q = (search && search.value ? search.value : "").trim().toLowerCase();
       const level = difficulty ? difficulty.value : "all";
+      const country = countrySel ? countrySel.value : "all";
+      const water = waterSel ? waterSel.value : "all";
 
       const list = window.PLANTS.filter((p) => {
+        const origin = (window.PLANT_ORIGINS && window.PLANT_ORIGINS[p.name]) || "";
         const inCat = activeCat === "All" || p.category === activeCat;
         const inLevel = level === "all" || String(p.difficulty) === level;
+        const inCountry = country === "all" || origin === country;
+        const inWater = water === "all" || waterBucket(p.water) === water;
         const inWhere =
           activeWhere === "all" || p.where === activeWhere || p.where === "both";
-        const hay = `${p.name} ${p.botanical} ${p.category} ${p.tip}`.toLowerCase();
-        return inCat && inLevel && inWhere && (!q || hay.indexOf(q) !== -1);
+        const hay = `${p.name} ${p.botanical} ${p.category} ${p.tip} ${origin}`.toLowerCase();
+        return inCat && inLevel && inWhere && inCountry && inWater && (!q || hay.indexOf(q) !== -1);
       });
 
       grid.innerHTML = list.map(card).join("");
@@ -296,6 +313,8 @@
       });
     }
     if (difficulty) difficulty.addEventListener("change", render);
+    if (countrySel) countrySel.addEventListener("change", render);
+    if (waterSel) waterSel.addEventListener("change", render);
 
     render();
   }

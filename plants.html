@@ -53,10 +53,10 @@
   <div class="wrap">
     <p class="breadcrumb"><a href="index.html">Home</a> / Plant library</p>
     <p class="jungle-note"><span aria-hidden="true">🌿</span> There's a plant for every corner — even the shady ones.</p>
-    <span class="eyebrow">Reference · 100+ plants</span>
+    <span class="eyebrow">Reference · 115 plants worldwide</span>
     <h1>Find your plant</h1>
-    <p class="lede">Filter by where you will grow it, how much sun you have, and how much fuss you want.
-      Every entry lists real light, water and height requirements, a care note and the plant's benefits and uses.</p>
+    <p class="lede">Filter by country of origin, plant type, growing setting, watering need, light and difficulty.
+      Every entry lists real care requirements, a care note, benefits and uses — from India to the Americas, Africa, Europe and Asia.</p>
   </div>
 </section>
 
@@ -103,6 +103,35 @@
           <option value="1">Easy — forgiving</option>
           <option value="2">Moderate</option>
           <option value="3">Demanding</option>
+        </select>
+        <label class="sr-only" for="countryFilter" style="position:absolute;left:-9999px">Filter by country or region of origin</label>
+        <select class="select" id="countryFilter">
+          <option value="all">All countries</option>
+          <option value="Africa">Africa</option>
+          <option value="Australia">Australia</option>
+          <option value="Central America">Central America</option>
+          <option value="China">China</option>
+          <option value="East Asia">East Asia</option>
+          <option value="Europe">Europe</option>
+          <option value="India">India</option>
+          <option value="Madagascar">Madagascar</option>
+          <option value="Mediterranean">Mediterranean</option>
+          <option value="Mexico">Mexico</option>
+          <option value="North America">North America</option>
+          <option value="South Africa">South Africa</option>
+          <option value="South America">South America</option>
+          <option value="South Asia">South Asia</option>
+          <option value="Southeast Asia">Southeast Asia</option>
+          <option value="Tropics">Tropics</option>
+          <option value="West Asia">West Asia</option>
+        </select>
+        <label class="sr-only" for="waterFilter" style="position:absolute;left:-9999px">Filter by watering need</label>
+        <select class="select" id="waterFilter">
+          <option value="all">Any watering</option>
+          <option value="daily">Daily / very frequent</option>
+          <option value="2-4">Every 2–4 days</option>
+          <option value="weekly">Weekly</option>
+          <option value="low">Every 2+ weeks</option>
         </select>
         <span class="result-count" id="resultCount" aria-live="polite">Loading…</span>
       </div>
@@ -225,6 +254,7 @@
 <script src="assets/js/plant-images.js" defer></script>
 <script src="assets/js/plant-benefits.js" defer></script>
 <script src="assets/js/india-native.js" defer></script>
+<script src="assets/js/plant-origins.js" defer></script>
 <script src="assets/js/app.js" defer></script>
 </body>
 </html>

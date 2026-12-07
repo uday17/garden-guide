@@ -15,6 +15,7 @@
 <script>document.documentElement.classList.add("js");</script>
 <link rel="stylesheet" href="assets/css/style.css">
 <link rel="stylesheet" href="assets/css/jungle.css">
+<link rel="stylesheet" href="assets/css/scan.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='25' font-size='24'>🌱</text></svg>">
 </head>
 <body class="jungle-home">
@@ -72,9 +73,25 @@
           </div>
         </header>
 
-        <div class="jungle-hero-media" role="img" aria-label="Sunlight falling through a lush green forest">
+        <div class="jungle-hero-media">
           <div class="jungle-hero-copy">
             <h1>Grow with<br>nature.</h1>
+          </div>
+
+          <div class="scan-card" id="scanCard">
+            <div class="scan-card__head">
+              <span class="scan-card__icon" aria-hidden="true">🔍</span>
+              <div><b>Plant Lens</b><small>Upload a photo to find its story</small></div>
+            </div>
+            <label class="scan-drop" for="plantScanInput" id="scanDrop">
+              <input type="file" id="plantScanInput" accept="image/*">
+              <span id="scanDropText"><b>Click to upload</b> or drop a plant photo here</span>
+            </label>
+            <img class="scan-preview" id="scanPreview" alt="Uploaded plant preview" hidden>
+            <div class="scan-result" id="scanResult" aria-live="polite">
+              <p class="scan-empty">Upload a leaf or plant photo to see similar plants from our library.</p>
+            </div>
+            <p class="scan-note">Local colour-match demo — connect a plant ID API for expert identification.</p>
           </div>
         </div>
 
@@ -491,5 +508,6 @@
 </button>
 
 <script src="assets/js/app.js" defer></script>
+<script src="assets/js/plant-scan.js" defer></script>
 </body>
 </html>

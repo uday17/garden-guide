@@ -1,0 +1,89 @@
+/* ==========================================================================
+   Plant Lens — upload a photo, find similar plants from the library
+   ========================================================================== */
+
+.jungle-hero-media { position: relative; }
+.jungle-hero-media .jungle-hero-copy { max-width: min(62%, 620px); position: relative; z-index: 1; }
+
+.scan-card {
+  position: absolute;
+  right: clamp(1rem, 3.5vw, 2.5rem);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  width: min(300px, 36%);
+  padding: clamp(.85rem, 2vw, 1.1rem);
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, .18);
+  background: rgba(10, 32, 39, .78);
+  backdrop-filter: blur(12px) saturate(1.2);
+  box-shadow: 0 24px 50px -24px rgba(0, 0, 0, .8);
+  color: var(--jg-text, #f0f8f5);
+}
+.scan-card__head { display: flex; align-items: center; gap: .6rem; margin-bottom: .75rem; }
+.scan-card__icon {
+  width: 34px; height: 34px; flex: none;
+  display: grid; place-items: center; border-radius: 11px;
+  background: rgba(102, 184, 176, .2);
+  border: 1px solid rgba(160, 222, 212, .3);
+  font-size: 1rem;
+}
+.scan-card__head b { display: block; font-family: var(--jg-serif, Georgia, serif); font-size: 1.15rem; font-weight: 500; line-height: 1.1; }
+.scan-card__head small { display: block; font-size: .66rem; color: #a9c5c0; letter-spacing: .02em; }
+
+.scan-drop {
+  display: grid; place-items: center; gap: .35rem;
+  min-height: 74px; padding: .7rem;
+  border: 1.5px dashed rgba(160, 222, 212, .45);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .04);
+  cursor: pointer;
+  text-align: center;
+  transition: border-color .18s, background .18s;
+}
+.scan-drop:hover, .scan-drop.is-dragging {
+  border-color: #8fd8cf;
+  background: rgba(102, 184, 176, .14);
+}
+.scan-drop input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.scan-drop span { font-size: .75rem; line-height: 1.4; color: #d5eae5; }
+.scan-drop b { color: #9dd8ce; }
+
+.scan-preview {
+  display: block; width: 100%; height: 110px;
+  object-fit: cover; border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, .18);
+  margin-top: .7rem;
+}
+.scan-preview[hidden] { display: none; }
+
+.scan-result { margin-top: .75rem; }
+.scan-empty { margin: 0; font-size: .72rem; line-height: 1.5; color: #a9c5c0; }
+.scan-loading { margin: 0; font-size: .75rem; color: #d5eae5; }
+
+.scan-match {
+  display: flex; align-items: center; gap: .6rem;
+  padding: .45rem; margin-top: .4rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, .12);
+  background: rgba(255, 255, 255, .05);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color .18s, background .18s, transform .18s;
+}
+.scan-match:hover { border-color: #8fd8cf; background: rgba(102, 184, 176, .12); transform: translateX(2px); }
+.scan-match img { width: 42px; height: 42px; flex: none; object-fit: cover; border-radius: 8px; }
+.scan-match__body { min-width: 0; }
+.scan-match__body b { display: block; font-size: .78rem; }
+.scan-match__body small { display: block; font-size: .65rem; color: #a9c5c0; line-height: 1.3; }
+.scan-score { margin-left: auto; font-size: .64rem; color: #9dd8ce; white-space: nowrap; }
+
+.scan-note { margin: .7rem 0 0; font-size: .62rem; line-height: 1.45; color: #8faeaa; }
+
+@media (max-width: 860px) {
+  .jungle-hero-media .jungle-hero-copy { max-width: 100%; }
+  .scan-card {
+    position: static; transform: none; width: 100%;
+    margin: 1.25rem 0 0; max-width: 420px;
+  }
+}
