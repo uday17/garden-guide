@@ -233,6 +233,7 @@
       .then((data) => {
         if (token !== gen) return;
         let photo = null;
+        let photoOcc = null;
         (data.results || []).forEach((occ) => {
           if (photo) return;
           (occ.media || []).forEach((m) => {
@@ -240,6 +241,7 @@
             const license = m.license || "";
             if (license && !/creativecommons|public.?domain|cc0/i.test(license)) return;
             photo = m;
+            photoOcc = occ;
           });
         });
         const old = wiki[item.key] || {};
@@ -250,7 +252,7 @@
             extract: old.extract || "",
             title: old.title || "",
             gbif: !old.extract,
-            creditUrl: photo.references || "https://www.gbif.org/",
+            creditUrl: photo.references || (photoOcc ? "https://www.gbif.org/occurrence/" + photoOcc.key : "https://www.gbif.org/"),
             creditTitle: "Photo: " + (photo.creator || "GBIF contributor") + " · " + (license || "see source")
           };
         } else if (!old.extract && !old.thumb) {
