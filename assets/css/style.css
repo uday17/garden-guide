@@ -555,6 +555,26 @@ strong { font-weight: 650; color: var(--ink); }
 }
 .save-btn:hover { border-color: var(--brand); color: var(--brand-ink); }
 .save-btn[aria-pressed="true"] { background: var(--brand-soft); border-color: var(--brand); color: var(--brand-ink); }
+
+/* Species cards in the world directory use the same card shell as the library. */
+.flora-card { min-width: 0; }
+.flora-card .plant__bot { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.flora-card .plant__photo.is-pending {
+  background: linear-gradient(100deg, var(--bg-tint) 25%, var(--surface) 50%, var(--bg-tint) 75%);
+  background-size: 200% 100%;
+  animation: flora-shimmer 1.5s linear infinite;
+}
+.flora-photo-empty { position: absolute; inset: 0; display: grid; place-items: center; font-size: 2.4rem; opacity: .4; }
+@keyframes flora-shimmer { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .flora-card .plant__photo.is-pending { animation: none; }
+}
+.plant__more {
+  flex: 1; display: block; text-align: center; text-decoration: none;
+  border: 1px solid var(--line-strong); border-radius: 10px; padding: .5rem;
+  font-size: .8rem; font-weight: 600; color: var(--muted); transition: all .16s;
+}
+.plant__more:hover { border-color: var(--brand); color: var(--brand-ink); background: var(--brand-soft); }
 .empty {
   grid-column: 1 / -1; text-align: center; padding: 3rem 1rem;
   border: 1px dashed var(--line-strong); border-radius: var(--radius);
