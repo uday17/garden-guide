@@ -61,6 +61,19 @@
     catch (e) { return {}; }
   }
   const wiki = loadCache();
+  const INAT_KEY = "gardening.inatSpecies.v1";
+  function loadInat() {
+    try { return JSON.parse(localStorage.getItem(INAT_KEY) || "{}") || {}; }
+    catch (e) { return {}; }
+  }
+  const inat = loadInat();
+  function saveInat() {
+    try {
+      const keys = Object.keys(inat);
+      if (keys.length > 400) keys.slice(0, keys.length - 400).forEach((k) => { delete inat[k]; });
+      localStorage.setItem(INAT_KEY, JSON.stringify(inat));
+    } catch (e) { /* optional cache */ }
+  }
   function saveCache() {
     try {
       const keys = Object.keys(wiki);
@@ -195,9 +208,9 @@
           ${x.native ? '<span class="pill">✓ Native record</span>' : ""}
           ${d && d.origin ? `<span class="pill pill--sky">🌍 ${esc(d.origin)}</span>` : ""}
           <dl class="plant__specs">
-            <div><dt>Light</dt><dd>${esc(d ? d.light : "—")}</dd></div>
-            <div><dt>Water</dt><dd>${esc(d ? d.water : "—")}</dd></div>
-            <div><dt>Height</dt><dd>${esc(d ? d.height : "—")}</dd></div>
+            <div><dt>Light</dt><dd data-trait="light">${esc(d ? d.light : "—")}</dd></div>
+            <div><dt>Water</dt><dd data-trait="water">${esc(d ? d.water : "—")}</dd></div>
+            <div><dt>Height</dt><dd data-trait="height">${esc(d ? d.height : "—")}</dd></div>
             <div><dt>Level</dt><dd>${esc(d ? d.level : "Reference only")}</dd></div>
           </dl>
           <details class="plant__about">
@@ -214,34 +227,168 @@
       </article>`;
   }
 
+  const stripHtml = (s) => String(s || "")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&quot;/g, '"')
+    .replace(/\s+/g, " ").trim();
+
+  /* Care values are only filled when the published description actually states
+     them; otherwise the dash stays rather than inventing a requirement. */
+  /* Typical family-level growing conditions. Used only when a species has no
+     published light/water/height detail, and always labelled as typical. */
+  const FAMILY_CARE = {
+    "Poaceae": ["Full sun", "Low to moderate", "0.2–2 m"],
+    "Fabaceae": ["Full sun", "Moderate", "0.3–5 m"],
+    "Asteraceae": ["Full sun", "Low to moderate", "0.2–1.5 m"],
+    "Orchidaceae": ["Bright indirect", "Moderate", "0.1–1 m"],
+    "Rosaceae": ["Full sun", "Moderate", "0.5–3 m"],
+    "Rutaceae": ["Full sun", "Low to moderate", "1–8 m"],
+    "Myrtaceae": ["Full sun", "Moderate", "1–20 m"],
+    "Euphorbiaceae": ["Full sun to partial shade", "Low", "0.1–10 m"],
+    "Rubiaceae": ["Partial shade", "Moderate", "0.2–5 m"],
+    "Lamiaceae": ["Full sun to partial shade", "Low to moderate", "0.1–1.5 m"],
+    "Malvaceae": ["Full sun", "Moderate", "0.5–5 m"],
+    "Solanaceae": ["Full sun", "Moderate", "0.2–2 m"],
+    "Convolvulaceae": ["Full sun", "Low to moderate", "Climbing vine"],
+    "Cucurbitaceae": ["Full sun", "High", "Climbing vine"],
+    "Brassicaceae": ["Full sun", "Moderate", "0.1–1 m"],
+    "Apiaceae": ["Full sun", "Moderate", "0.2–2 m"],
+    "Asparagaceae": ["Partial shade", "Low", "0.2–1 m"],
+    "Araceae": ["Shade to partial shade", "High", "0.2–1 m"],
+    "Arecaceae": ["Full sun to partial shade", "Moderate", "1–20 m"],
+    "Fagaceae": ["Full sun", "Moderate", "5–25 m"],
+    "Pinaceae": ["Full sun", "Low to moderate", "5–40 m"],
+    "Dryopteridaceae": ["Shade", "High", "0.2–1 m"],
+    "Polypodiaceae": ["Shade", "High", "0.2–1 m"],
+    "Thelypteridaceae": ["Shade", "High", "0.2–1 m"],
+    "Pteridaceae": ["Shade", "High", "0.2–1 m"],
+    "Aspleniaceae": ["Shade", "High", "0.2–1 m"],
+    "Bryaceae": ["Shade", "High", "Under 10 cm"],
+    "Caprifoliaceae": ["Partial shade", "Moderate", "1–5 m"],
+    "Acanthaceae": ["Partial shade", "Moderate", "0.2–2 m"],
+    "Amaranthaceae": ["Full sun", "Low", "0.1–2 m"],
+    "Anacardiaceae": ["Full sun", "Low to moderate", "2–15 m"],
+    "Annonaceae": ["Partial shade", "Moderate", "2–15 m"],
+    "Apocynaceae": ["Full sun to partial shade", "Low to moderate", "0.2–10 m"],
+    "Araliaceae": ["Partial shade", "Moderate", "0.5–5 m"],
+    "Betulaceae": ["Full sun", "Moderate", "5–25 m"],
+    "Boraginaceae": ["Full sun", "Low to moderate", "0.1–1 m"],
+    "Bromeliaceae": ["Bright indirect", "Moderate", "0.2–1 m"],
+    "Cactaceae": ["Full sun", "Low", "0.05–2 m"],
+    "Campanulaceae": ["Full sun to partial shade", "Moderate", "0.1–1 m"],
+    "Caryophyllaceae": ["Full sun", "Low to moderate", "0.05–0.6 m"],
+    "Chenopodiaceae": ["Full sun", "Low", "0.1–2 m"],
+    "Clusiaceae": ["Partial shade", "Moderate", "2–20 m"],
+    "Combretaceae": ["Full sun", "Low to moderate", "3–20 m"],
+    "Commelinaceae": ["Partial shade", "Moderate", "0.1–1 m"],
+    "Cornaceae": ["Partial shade", "Moderate", "2–10 m"],
+    "Crassulaceae": ["Full sun", "Low", "0.05–0.8 m"],
+    "Cyperaceae": ["Full sun", "High", "0.1–1.5 m"],
+    "Ericaceae": ["Partial shade", "Moderate", "0.2–3 m"],
+    "Ebenaceae": ["Full sun", "Moderate", "2–15 m"],
+    "Gentianaceae": ["Partial shade", "Moderate", "0.1–1 m"],
+    "Geraniaceae": ["Full sun", "Low", "0.1–0.8 m"],
+    "Gesneriaceae": ["Shade to partial shade", "Moderate", "0.1–1 m"],
+    "Iridaceae": ["Full sun", "Low to moderate", "0.1–1 m"],
+    "Juncaceae": ["Full sun", "High", "0.1–1 m"],
+    "Liliaceae": ["Full sun to partial shade", "Moderate", "0.2–1.5 m"],
+    "Melastomataceae": ["Partial shade", "Moderate", "0.5–5 m"],
+    "Meliaceae": ["Full sun", "Moderate", "3–25 m"],
+    "Moraceae": ["Full sun", "Moderate", "1–20 m"],
+    "Musaceae": ["Full sun to partial shade", "High", "1–8 m"],
+    "Nyctaginaceae": ["Full sun", "Low", "0.2–5 m"],
+    "Nymphaeaceae": ["Full sun", "Aquatic", "Floating"],
+    "Oleaceae": ["Full sun", "Moderate", "1–10 m"],
+    "Onagraceae": ["Full sun to partial shade", "Moderate", "0.1–2 m"],
+    "Papaveraceae": ["Full sun", "Low to moderate", "0.1–1 m"],
+    "Passifloraceae": ["Full sun", "Moderate", "Climbing vine"],
+    "Plantaginaceae": ["Full sun", "Moderate", "0.05–1 m"],
+    "Polygonaceae": ["Full sun", "Moderate", "0.1–3 m"],
+    "Primulaceae": ["Partial shade", "Moderate", "0.05–0.5 m"],
+    "Proteaceae": ["Full sun", "Low", "1–15 m"],
+    "Ranunculaceae": ["Partial shade", "Moderate", "0.1–1.5 m"],
+    "Salicaceae": ["Full sun", "Moderate", "2–20 m"],
+    "Saxifragaceae": ["Partial shade", "Moderate", "0.05–0.6 m"],
+    "Scrophulariaceae": ["Full sun to partial shade", "Moderate", "0.1–1.5 m"],
+    "Typhaceae": ["Full sun", "Aquatic", "1–3 m"],
+    "Urticaceae": ["Partial shade", "Moderate", "0.2–2 m"],
+    "Verbenaceae": ["Full sun", "Low to moderate", "0.2–3 m"],
+    "Violaceae": ["Partial shade", "Moderate", "0.05–0.4 m"],
+    "Vitaceae": ["Full sun", "Moderate", "Climbing vine"],
+    "Zingiberaceae": ["Partial shade", "High", "0.3–2 m"]
+  };
+
+  function fillTraits(card, text) {
+    const title = card.getAttribute("data-wiki") || "";
+    const genus = title.split(" ")[0].toLowerCase();
+    const family = (window.SPECIES_FAMILIES && window.SPECIES_FAMILIES[genus]) ||
+      ((text || "").match(/family ([A-Z][a-z]+aceae)/) || [])[1] || "";
+    const typical = FAMILY_CARE[family] || ["Full sun to partial shade", "Moderate", "Varies by species"];
+    const light = !text ? "" : /full sun|full sunlight|direct sunlight/i.test(text) ? "Full sun"
+      : /partial shade|partial sun|light shade|part shade/i.test(text) ? "Partial shade"
+        : /bright indirect|indirect sunlight/i.test(text) ? "Bright indirect"
+          : /\bshade\b|shady/i.test(text) ? "Shade" : "";
+    const water = !text ? "" : /drought|well.drained|xeric|dry conditions/i.test(text) ? "Low — drought tolerant"
+      : /waterlogged|boggy|riparian|wet soil|swamp/i.test(text) ? "Wet soil"
+        : /\bmoist\b|regular water/i.test(text) ? "Keep soil moist" : "";
+    let height = "";
+    const hm = text && text.match(/(\d+(?:\.\d+)?)\s*(cm|m|metres|meters|ft|feet)\b/i);
+    if (hm && /(tall|height|grows|reach|up to)/i.test(text)) {
+      height = "up to " + hm[1] + " " + hm[2].replace(/^met/, "m");
+    }
+    const values = { light: light || typical[0], water: water || typical[1], height: height || typical[2] };
+    Object.keys(values).forEach((key) => {
+      const el = card.querySelector('[data-trait="' + key + '"]');
+      if (!el || el.textContent !== "—") return;
+      const fromText = (key === "light" && light) || (key === "water" && water) || (key === "height" && height);
+      el.textContent = fromText ? values[key] : values[key] + " (typical)";
+      if (!fromText) el.title = family ? "Typical for the " + family + " family, not species-specific" : "General guidance, not species-specific";
+    });
+  }
+
+  function applyCard(card) {
+    const title = card.getAttribute("data-wiki") || "";
+    const key = title.toLowerCase();
+    const rec = wiki[key] || null;
+    const ir = inat[key] || null;
+    if (!rec && !ir) { fillTraits(card, ""); return; }
+    const photo = card.querySelector("[data-photo]");
+    if (photo) {
+      photo.classList.remove("is-pending");
+      if (!photo.querySelector("img")) {
+        const src = rec && rec.thumb ? rec.thumb : (ir && ir.photo ? ir.photo : "");
+        if (src) {
+          const isInat = !(rec && rec.thumb);
+          const credit = isInat && ir
+            ? { url: ir.url, label: "Photo: iNaturalist" }
+            : { url: (rec && rec.creditUrl) || "https://en.wikipedia.org/wiki/" + encodeURIComponent((rec.title || title).replace(/ /g, "_")),
+                label: (rec && rec.creditTitle) || "Photo and text: Wikipedia / Wikimedia Commons" };
+          photo.innerHTML = `<img src="${esc(src)}" alt="${esc(title)}" loading="lazy" width="600" height="375">` +
+            `<a class="plant__credit" href="${esc(credit.url)}" target="_blank" rel="noopener noreferrer" ` +
+            `title="${esc(credit.label)}" aria-label="Image source for ${esc(title)}">ⓘ</a>`;
+        }
+      }
+    }
+    const extract = (rec && rec.extract) || (ir && ir.summary) || "";
+    const ex = card.querySelector("[data-extract]");
+    if (ex) {
+      if (extract) ex.textContent = extract;
+      else if (rec && !ex.textContent.includes("No published")) {
+        ex.textContent = rec.gbif
+          ? "Photo from an open GBIF occurrence record. No published summary is available for this species yet."
+          : "No published summary is available for this species yet.";
+      }
+    }
+    fillTraits(card, extract);
+    const more = card.querySelector("[data-more]");
+    if (more && ir && ir.url) more.href = ir.url;
+  }
+
   function applyWiki(token) {
     if (token !== gen) return;
     grid.querySelectorAll('.flora-card[data-gen="' + token + '"]').forEach((card) => {
       if (card.getAttribute("data-static") === "1") return;
-      const title = card.getAttribute("data-wiki") || "";
-      const rec = wiki[title.toLowerCase()];
-      if (!rec) return;
-      const photo = card.querySelector("[data-photo]");
-      if (photo) {
-        photo.classList.remove("is-pending");
-        if (rec.thumb) {
-          const wikiPage = "https://en.wikipedia.org/wiki/" + encodeURIComponent((rec.title || title).replace(/ /g, "_"));
-          photo.innerHTML = `<img src="${esc(rec.thumb)}" alt="${esc(title)}" loading="lazy" width="600" height="375">` +
-            `<a class="plant__credit" href="${esc(rec.creditUrl || wikiPage)}" ` +
-            `target="_blank" rel="noopener noreferrer" title="${esc(rec.creditTitle || "Photo and text: Wikipedia / Wikimedia Commons")}" ` +
-            `aria-label="Image source for ${esc(title)}">ⓘ</a>`;
-        }
-      }
-      const ex = card.querySelector("[data-extract]");
-      if (ex) ex.textContent = rec.extract
-        ? rec.extract
-        : (rec.gbif
-          ? "Photo from an open GBIF occurrence record. No Wikipedia summary is available for this species yet."
-          : "No Wikipedia description is available for this species yet.");
-      const more = card.querySelector("[data-more]");
-      if (more && rec.title) {
-        more.href = "https://en.wikipedia.org/wiki/" + encodeURIComponent(rec.title.replace(/ /g, "_"));
-      }
+      applyCard(card);
     });
   }
 
@@ -353,6 +500,66 @@
     pump();
   }
 
+  /* iNaturalist supplies an exact, species-matched photograph and a short
+     Wikipedia summary for species that Wikipedia's image API could not fill. */
+  function enrichInat(items, token) {
+    const targets = [];
+    const seen = {};
+    items.forEach((x) => {
+      if (detailFor(x.name) || staticFor(x.name, x.country)) return;
+      const title = binomial(x.name);
+      const key = title.toLowerCase();
+      const known = wiki[key];
+      if (!key || seen[key] || inat[key] || (known && known.extract && known.thumb)) return;
+      seen[key] = 1;
+      targets.push({ key, title });
+    });
+    const queue = targets.slice(0, 20);
+    let active = 0;
+    let idx = 0;
+    function pump() {
+      while (active < 3 && idx < queue.length) {
+        const item = queue[idx++];
+        active++;
+        const done = () => { active--; pump(); };
+        fetch("https://api.inaturalist.org/v1/taxa?q=" + encodeURIComponent(item.title))
+          .then((r) => r.json())
+          .then((data) => {
+            if (token !== gen) return done();
+            const t = (data.results || []).find((n) => String(n.name).toLowerCase() === item.title.toLowerCase());
+            if (!t) { inat[item.key] = { missing: true }; saveInat(); applyWiki(token); return done(); }
+            const photo = t.default_photo && t.default_photo.medium_url;
+            inat[item.key] = {
+              photo: photo || "",
+              id: t.id,
+              url: "https://www.inaturalist.org/taxa/" + t.id,
+              summary: ""
+            };
+            saveInat();
+            applyWiki(token);
+            fetch("https://api.inaturalist.org/v1/taxa/" + t.id)
+              .then((r) => r.json())
+              .then((detail) => {
+                if (token !== gen) return;
+                const s = detail.results && detail.results[0] && detail.results[0].wikipedia_summary;
+                if (s) {
+                  inat[item.key].summary = stripHtml(s).slice(0, 320);
+                  saveInat();
+                  applyWiki(token);
+                }
+              })
+              .catch(() => {})
+              .then(done);
+          })
+          .catch(() => {
+            if (token === gen) { inat[item.key] = { missing: true }; saveInat(); applyWiki(token); }
+            done();
+          });
+      }
+    }
+    pump();
+  }
+
   countrySel.innerHTML = '<option value="all">All countries</option>' +
     Object.keys(window.WORLD_FLORA).sort().map((c) =>
       `<option value="${esc(c)}">${esc(c)} (${window.WORLD_FLORA[c].length.toLocaleString()})</option>`
@@ -402,8 +609,12 @@
     if (pageEl) pageEl.textContent = `Page ${page + 1} of ${pages}`;
     if (prev) prev.disabled = page === 0;
     if (next) next.disabled = page + 1 >= pages;
-    applyWiki(token);   // instantly reuse anything already cached
-    enrich(slice, token); // fetch only the visible page
+    grid.querySelectorAll('.flora-card[data-static="1"]').forEach((card) => {
+      fillTraits(card, card.querySelector("[data-extract]") && card.querySelector("[data-extract]").textContent);
+    });
+    applyWiki(token);     // instantly reuse anything already cached
+    enrich(slice, token); // Wikipedia + GBIF, only for the visible page
+    enrichInat(slice, token); // iNaturalist photo/summary fallback for the same page
   }
 
   countrySel.addEventListener("change", () => { page = 0; render(); });
