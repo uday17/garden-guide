@@ -179,6 +179,7 @@
   function cardHTML(x, token) {
     const d = detailFor(x.name);
     const s = d ? null : staticFor(x.name, x.country);
+    const completeStatic = !!(s && s.image && s.extract);
     const title = d ? d.botanical : binomial(x.name);
     const display = d ? d.title : (s && s.title ? s.title : title);
     const wikiLink = s && s.title
@@ -194,7 +195,7 @@
       : `<span class="flora-photo-empty" aria-hidden="true">🌿</span>`;
     const desc = d && d.tip ? d.tip : (s && s.extract ? s.extract : "Loading description…");
     return `
-      <article class="plant flora-card" data-static="${d || s ? "1" : "0"}" data-wiki="${esc(title)}" data-gen="${token}" style="--tint:${esc((d && d.tint) || "#e3f0d8")}">
+      <article class="plant flora-card" data-static="${d || completeStatic ? "1" : "0"}" data-wiki="${esc(title)}" data-gen="${token}" style="--tint:${esc((d && d.tint) || "#e3f0d8")}">
         <div class="plant__photo ${image ? "" : "is-pending"}" data-photo>${photoInner}</div>
         <div class="plant__top">
           <div class="plant__title">
@@ -397,7 +398,8 @@
     const seen = {};
     items.forEach((x) => {
       // Curated and pre-generated cards already have photos and descriptions.
-      if (detailFor(x.name) || staticFor(x.name, x.country)) return;
+      const st = staticFor(x.name, x.country);
+      if (detailFor(x.name) || (st && st.image && st.extract)) return;
       const title = binomial(x.name);
       const key = title.toLowerCase();
       if (key && !wiki[key] && !seen[key]) { seen[key] = 1; targets.push({ key, title }); }
@@ -506,54 +508,70 @@
     const targets = [];
     const seen = {};
     items.forEach((x) => {
-      if (detailFor(x.name) || staticFor(x.name, x.country)) return;
+      const st = staticFor(x.name, x.country);
+      if (detailFor(x.name) || (st && st.image && st.extract)) return;
       const title = binomial(x.name);
       const key = title.toLowerCase();
       const known = wiki[key];
       if (!key || seen[key] || inat[key] || (known && known.extract && known.thumb)) return;
       seen[key] = 1;
-      targets.push({ key, title });
+      targets.push({ key, title, raw: x.name });
     });
-    const queue = targets.slice(0, 20);
+    const queue = targets.slice(0, 18);
     let active = 0;
     let idx = 0;
-    function pump() {
-      while (active < 3 && idx < queue.length) {
-        const item = queue[idx++];
-        active++;
-        const done = () => { active--; pump(); };
-        fetch("https://api.inaturalist.org/v1/taxa?q=" + encodeURIComponent(item.title))
-          .then((r) => r.json())
-          .then((data) => {
-            if (token !== gen) return done();
-            const t = (data.results || []).find((n) => String(n.name).toLowerCase() === item.title.toLowerCase());
-            if (!t) { inat[item.key] = { missing: true }; saveInat(); applyWiki(token); return done(); }
-            const photo = t.default_photo && t.default_photo.medium_url;
-            inat[item.key] = {
-              photo: photo || "",
-              id: t.id,
-              url: "https://www.inaturalist.org/taxa/" + t.id,
-              summary: ""
-            };
+    const searchTaxa = (q) => fetch("https://api.inaturalist.org/v1/taxa?q=" + encodeURIComponent(q)).then((r) => r.json());
+    function matchTaxon(data, key) {
+      const k = key.toLowerCase();
+      return (data.results || []).find((n) => {
+        const nm = String(n.name || "").toLowerCase();
+        return nm === k || (nm.indexOf(k + " ") === 0 && / (subsp|var|f)\.? /i.test(nm));
+      });
+    }
+    function finish(t, item) {
+      const photo = t.default_photo && t.default_photo.medium_url;
+      inat[item.key] = {
+        photo: photo || "",
+        id: t.id,
+        url: "https://www.inaturalist.org/taxa/" + t.id,
+        summary: ""
+      };
+      saveInat();
+      applyWiki(token);
+      fetch("https://api.inaturalist.org/v1/taxa/" + t.id)
+        .then((r) => r.json())
+        .then((detail) => {
+          if (token !== gen) return;
+          const s = detail.results && detail.results[0] && detail.results[0].wikipedia_summary;
+          if (s) {
+            inat[item.key].summary = stripHtml(s).slice(0, 320);
             saveInat();
             applyWiki(token);
-            fetch("https://api.inaturalist.org/v1/taxa/" + t.id)
-              .then((r) => r.json())
-              .then((detail) => {
-                if (token !== gen) return;
-                const s = detail.results && detail.results[0] && detail.results[0].wikipedia_summary;
-                if (s) {
-                  inat[item.key].summary = stripHtml(s).slice(0, 320);
-                  saveInat();
-                  applyWiki(token);
-                }
-              })
-              .catch(() => {})
-              .then(done);
+          }
+        })
+        .catch(() => {});
+    }
+    function pump() {
+      while (active < 2 && idx < queue.length) {
+        const item = queue[idx++];
+        active++;
+        searchTaxa(item.title)
+          .then((data) => {
+            if (token !== gen) return;
+            let t = matchTaxon(data, item.title);
+            if (t) { finish(t, item); return active--; pump(); }
+            return searchTaxa(item.raw).then((rawData) => {
+              if (token !== gen) return;
+              t = matchTaxon(rawData, item.title);
+              if (!t) t = (rawData.results || []).find((n) => String(n.name).toLowerCase() === String(item.raw).toLowerCase());
+              if (t) finish(t, item);
+              else { inat[item.key] = { missing: true }; saveInat(); applyWiki(token); }
+              active--; pump();
+            });
           })
           .catch(() => {
             if (token === gen) { inat[item.key] = { missing: true }; saveInat(); applyWiki(token); }
-            done();
+            active--; pump();
           });
       }
     }
