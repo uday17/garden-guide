@@ -185,12 +185,15 @@
     const wikiLink = s && s.title
       ? "https://en.wikipedia.org/wiki/" + encodeURIComponent(s.title.replace(/ /g, "_"))
       : "https://en.wikipedia.org/w/index.php?search=" + encodeURIComponent(title);
-    const wd = window.WIKIDATA_PHOTOS && window.WIKIDATA_PHOTOS[title.toLowerCase()];
-    const image = d && d.image ? d.image : (s && s.image ? s.image : (wd ? wd.img : ""));
-    const creditUrl = s && s.image && s.creditUrl ? s.creditUrl : (wd ? wd.img : "");
-    const creditTitle = s && s.image && s.creditUrl
-      ? (s.creditTitle || "Photo source")
-      : (wd ? "Photo: Wikidata / Wikimedia Commons" : "Photo source");
+    const key = title.toLowerCase();
+    const wd = window.WIKIDATA_PHOTOS && window.WIKIDATA_PHOTOS[key];
+    const we = window.WIKIPEDIA_ENRICH && window.WIKIPEDIA_ENRICH[key];
+    const image = d && d.image ? d.image : (s && s.image ? s.image : (we && we.i ? we.i : (wd ? wd.img : "")));
+    const creditUrl = s && s.image && s.creditUrl ? s.creditUrl
+      : (we && we.i ? "https://en.wikipedia.org/wiki/" + encodeURIComponent((we.t || title).replace(/ /g, "_")) : (wd ? wd.img : ""));
+    const creditTitle = s && s.image && s.creditUrl ? (s.creditTitle || "Photo source")
+      : (we && we.i ? "Photo and text: Wikipedia / Wikimedia Commons"
+        : (wd ? "Photo: Wikidata / Wikimedia Commons" : "Photo source"));
     const photoInner = image
       ? `<img src="${esc(image)}" alt="${esc(display)}" loading="lazy" width="600" height="375">` +
         (creditUrl
@@ -198,9 +201,10 @@
             `title="${esc(creditTitle)}" aria-label="Image source for ${esc(title)}">ⓘ</a>`
           : "")
       : `<span class="flora-photo-empty" aria-hidden="true">🌿</span>`;
-    let ga = window.GBIF_ABOUT && window.GBIF_ABOUT[title.toLowerCase()];
+    let ga = window.GBIF_ABOUT && window.GBIF_ABOUT[key];
     if (ga && (!/[A-Za-z]{3}/.test(ga) || /^\d/.test(ga))) ga = "";
-    const desc = d && d.tip ? d.tip : (ga || (s && s.extract ? s.extract : "Loading description…"));
+    const desc = d && d.tip ? d.tip
+      : (we && we.d ? we.d : (ga || (s && s.extract ? s.extract : "Loading description…")));
     return `
       <article class="plant flora-card" data-static="${d || completeStatic ? "1" : "0"}" data-wiki="${esc(title)}" data-gen="${token}" style="--tint:${esc((d && d.tint) || "#e3f0d8")}">
         <div class="plant__photo ${image ? "" : "is-pending"}" data-photo>${photoInner}</div>
@@ -409,7 +413,8 @@
     items.forEach((x) => {
       // Curated and pre-generated cards already have photos and descriptions.
       const st = staticFor(x.name, x.country);
-      if (detailFor(x.name) || (st && st.image && st.extract)) return;
+      const we = window.WIKIPEDIA_ENRICH && window.WIKIPEDIA_ENRICH[binomial(x.name).toLowerCase()];
+      if (detailFor(x.name) || (st && st.image && st.extract) || (we && we.d && we.i)) return;
       const title = binomial(x.name);
       const key = title.toLowerCase();
       if (key && !wiki[key] && !seen[key]) { seen[key] = 1; targets.push({ key, title }); }
@@ -519,7 +524,8 @@
     const seen = {};
     items.forEach((x) => {
       const st = staticFor(x.name, x.country);
-      if (detailFor(x.name) || (st && st.image && st.extract)) return;
+      const we = window.WIKIPEDIA_ENRICH && window.WIKIPEDIA_ENRICH[binomial(x.name).toLowerCase()];
+      if (detailFor(x.name) || (st && st.image && st.extract) || (we && we.d && we.i)) return;
       const title = binomial(x.name);
       const key = title.toLowerCase();
       const known = wiki[key];
