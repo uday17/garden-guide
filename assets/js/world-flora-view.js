@@ -560,16 +560,10 @@
         searchTaxa(item.title)
           .then((data) => {
             if (token !== gen) return;
-            let t = matchTaxon(data, item.title);
-            if (t) { finish(t, item); return active--; pump(); }
-            return searchTaxa(item.raw).then((rawData) => {
-              if (token !== gen) return;
-              t = matchTaxon(rawData, item.title);
-              if (!t) t = (rawData.results || []).find((n) => String(n.name).toLowerCase() === String(item.raw).toLowerCase());
-              if (t) finish(t, item);
-              else { inat[item.key] = { missing: true }; saveInat(); applyWiki(token); }
-              active--; pump();
-            });
+            const t = matchTaxon(data, item.title);
+            if (t) finish(t, item);
+            else { inat[item.key] = { missing: true }; saveInat(); applyWiki(token); }
+            active--; pump();
           })
           .catch(() => {
             if (token === gen) { inat[item.key] = { missing: true }; saveInat(); applyWiki(token); }
