@@ -373,7 +373,9 @@
     const extract = (rec && rec.extract) || (ir && ir.summary) || "";
     const ex = card.querySelector("[data-extract]");
     if (ex) {
+      const hasFamilyText = ex.textContent.indexOf("A species of ") === 0;
       if (extract) ex.textContent = extract;
+      else if (hasFamilyText) { /* keep the taxonomic description */ }
       else if (rec && !ex.textContent.includes("No published")) {
         ex.textContent = rec.gbif
           ? "Photo from an open GBIF occurrence record. No published summary is available for this species yet."
