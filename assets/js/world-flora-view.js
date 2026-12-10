@@ -381,7 +381,8 @@
         }
       }
     }
-    const extract = (rec && rec.extract) || (ir && ir.summary) || "";
+    let extract = (rec && rec.extract) || (ir && ir.summary) || "";
+    if (/may refer to|disambiguation/i.test(extract)) extract = "";
     const ex = card.querySelector("[data-extract]");
     if (ex) {
       const original = ex.textContent;
