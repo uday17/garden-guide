@@ -579,6 +579,18 @@ window.INDIA_NATIVE = [
         "water":  "Every 3 days",
         "height":  "2–4 m",
         "benefit":  "Beans are roasted for coffee; traditionally grown under shade in southern India."
+    },
+    {
+        "name":  "Acorus (Sweet flag / వచ్చా)",
+        "botanical":  "Acorus L.",
+        "use":  "Medicinal wetland herb",
+        "image":  "assets/images/acorus-calamus.jpg",
+        "light":  "Full sun to partial shade",
+        "water":  "Keep soil constantly wet — daily in summer, every 2–3 days in cool weather; can stand in shallow water",
+        "height":  "60–200 cm",
+        "difficulty":  1,
+        "tip":  "Sweet flag (most often Acorus calamus), called వచ్చా (Vacha) in Telugu. Fragrant, sword-shaped leaves with crinkled edges and a yellow-green flower spike. A rhizomatous marsh plant that thrives in boggy soil or shallow water.",
+        "benefit":  "Ayurveda uses the purified rhizome (Vacha) for digestive and respiratory remedies; crushed leaves are fragrant and used in perfumery. Caution: the raw rhizome contains beta-asarone and can be toxic — never ingest it without expert guidance."
     }
 ]
 ;

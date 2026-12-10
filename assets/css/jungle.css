@@ -280,6 +280,19 @@ body.jungle-home a { color: var(--brand-ink); }
 .jungle-home .card,
 .jungle-home .stats > div,
 .jungle-home .step { background: rgba(21, 49, 58, .82); }
+
+/* Plant cards carry a light --tint from the data, but the jungle theme uses
+   light text. Keep the header dark so scientific and common names stay legible. */
+.jungle-home .plant__top {
+  background: linear-gradient(160deg, rgba(102, 184, 176, .24), rgba(12, 34, 41, .97) 90%);
+  border-bottom-color: var(--line);
+}
+.jungle-home .plant__title h3 {
+  color: #f4fbf9;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .4);
+}
+.jungle-home .plant__bot { color: #c5ddd9; }
+.jungle-home .plant__specs dd { color: #e4f2ef; }
 .jungle-home .path { background: rgba(21, 49, 58, .82); }
 .jungle-home .path::after { background: radial-gradient(circle, rgba(102, 184, 176, .2), transparent 70%); }
 .jungle-home .eyebrow { color: var(--brand-ink); }

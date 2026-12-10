@@ -114,5 +114,6 @@ window.PLANT_ORIGINS = {
   "Banyan": "India",
   "English Oak": "Europe",
   "Japanese Maple": "Japan",
-  "Gardenia": "China"
+  "Gardenia": "China",
+  "Acorus (Sweet flag / వచ్చా)": "India and Asia, widely naturalised in wetlands worldwide"
 };
