@@ -198,7 +198,9 @@
             `title="${esc(creditTitle)}" aria-label="Image source for ${esc(title)}">ⓘ</a>`
           : "")
       : `<span class="flora-photo-empty" aria-hidden="true">🌿</span>`;
-    const desc = d && d.tip ? d.tip : (s && s.extract ? s.extract : "Loading description…");
+    let ga = window.GBIF_ABOUT && window.GBIF_ABOUT[title.toLowerCase()];
+    if (ga && (!/[A-Za-z]{3}/.test(ga) || /^\d/.test(ga))) ga = "";
+    const desc = d && d.tip ? d.tip : (ga || (s && s.extract ? s.extract : "Loading description…"));
     return `
       <article class="plant flora-card" data-static="${d || completeStatic ? "1" : "0"}" data-wiki="${esc(title)}" data-gen="${token}" style="--tint:${esc((d && d.tint) || "#e3f0d8")}">
         <div class="plant__photo ${image ? "" : "is-pending"}" data-photo>${photoInner}</div>
@@ -378,9 +380,10 @@
     const extract = (rec && rec.extract) || (ir && ir.summary) || "";
     const ex = card.querySelector("[data-extract]");
     if (ex) {
-      const hasFamilyText = ex.textContent.indexOf("A species of ") === 0;
+      const original = ex.textContent;
+      const keep = original && original !== "Loading description…" && !original.includes("No published");
       if (extract) ex.textContent = extract;
-      else if (hasFamilyText) { /* keep the taxonomic description */ }
+      else if (keep) { /* keep the pre-generated GBIF or taxonomic description */ }
       else if (rec && !ex.textContent.includes("No published")) {
         ex.textContent = rec.gbif
           ? "Photo from an open GBIF occurrence record. No published summary is available for this species yet."
