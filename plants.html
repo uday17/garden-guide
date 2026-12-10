@@ -248,7 +248,8 @@
       <span class="callout__icon" aria-hidden="true">ℹ️</span>
       <div><p><strong>These are species recorded in each country</strong> from open GBIF data — not a verified native-only
         checklist. ✓ Native record marks a species that GBIF flags as native; no badge means unverified, not non-native.
-        Photos and short descriptions load from Wikipedia/Wikimedia Commons where an entry exists; plants from the 115
+        Photos and short descriptions are pre-generated from Wikipedia/Wikimedia Commons and openly licensed GBIF media
+        for the first species of every country, with more loaded as you browse; plants from the 115
         fully described above and the <a href="#indiaNative">India-native collection</a> reuse their full care details here.</p></div>
     </div>
 
@@ -256,15 +257,55 @@
       <div class="filterbar__row">
         <div class="field">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <label class="sr-only" for="floraSearch">Search world species</label>
-          <input class="input" id="floraSearch" type="search" placeholder="Search a scientific name…" autocomplete="off">
+          <label class="sr-only" for="floraSearch">Search by name</label>
+          <input class="input" id="floraSearch" type="search" placeholder="Search by name, e.g. “jasmine” or “easy”" autocomplete="off">
         </div>
+        <label class="sr-only" for="floraDifficulty">Filter by difficulty</label>
+        <select class="select" id="floraDifficulty">
+          <option value="all">Any difficulty</option>
+          <option value="1">Easy — forgiving</option>
+          <option value="2">Moderate</option>
+          <option value="3">Demanding</option>
+        </select>
         <label class="sr-only" for="floraCountry">Choose a country</label>
         <select class="select" id="floraCountry"><option value="all">All countries</option></select>
-        <label class="small muted" style="display:inline-flex;gap:.4rem;align-items:center"><input type="checkbox" id="floraNativeOnly"> Native-verified only</label>
+        <label class="sr-only" for="floraWater">Filter by watering need</label>
+        <select class="select" id="floraWater">
+          <option value="all">Any watering</option>
+          <option value="daily">Daily / very frequent</option>
+          <option value="2-4">Every 2–4 days</option>
+          <option value="weekly">Weekly</option>
+          <option value="low">Every 2+ weeks</option>
+        </select>
         <span class="result-count" id="floraCount" aria-live="polite">Loading…</span>
       </div>
+
+      <div class="filterbar__row">
+        <span class="small muted" style="min-width:70px">Where</span>
+        <div class="chips" role="group" aria-label="Growing setting">
+          <button class="chip" type="button" data-flora-where="all" aria-pressed="true">Anywhere</button>
+          <button class="chip" type="button" data-flora-where="indoor" aria-pressed="false">🏠 Indoors</button>
+          <button class="chip" type="button" data-flora-where="outdoor" aria-pressed="false">🌤 Outdoors</button>
+        </div>
+        <label class="small muted" style="display:inline-flex;gap:.4rem;align-items:center;margin-left:auto"><input type="checkbox" id="floraNativeOnly"> Native-verified only</label>
+      </div>
+
+      <div class="filterbar__row">
+        <span class="small muted" style="min-width:70px">Type</span>
+        <div class="chips" role="group" aria-label="Plant category">
+          <button class="chip" type="button" data-flora-cat="All" aria-pressed="true">All</button>
+          <button class="chip" type="button" data-flora-cat="Indoor" aria-pressed="false">Indoor</button>
+          <button class="chip" type="button" data-flora-cat="Climbers &amp; Creepers" aria-pressed="false">Climbers &amp; creepers</button>
+          <button class="chip" type="button" data-flora-cat="Succulents &amp; Cacti" aria-pressed="false">Succulents &amp; cacti</button>
+          <button class="chip" type="button" data-flora-cat="Herbs" aria-pressed="false">Herbs</button>
+          <button class="chip" type="button" data-flora-cat="Vegetables" aria-pressed="false">Vegetables</button>
+          <button class="chip" type="button" data-flora-cat="Flowers" aria-pressed="false">Flowers</button>
+          <button class="chip" type="button" data-flora-cat="Fruit" aria-pressed="false">Fruit</button>
+          <button class="chip" type="button" data-flora-cat="Trees &amp; Shrubs" aria-pressed="false">Trees &amp; shrubs</button>
+        </div>
+      </div>
     </div>
+    <p class="small muted" style="margin-top:.75rem">Difficulty, watering, Where and Type refine the species that have full care details — the curated library and India-native collection. Search and country work across all 499,119 entries.</p>
 
     <div class="plant-grid" id="floraResults"></div>
     <div class="flora-pager">
@@ -303,6 +344,7 @@
 <script src="assets/js/plant-origins.js" defer></script>
 <script src="assets/js/native-status.js" defer></script>
 <script src="assets/js/world-flora.js" defer></script>
+<script src="assets/js/species-enrich.js" defer></script>
 <script src="assets/js/world-flora-view.js" defer></script>
 <script src="assets/js/app.js" defer></script>
 </body>

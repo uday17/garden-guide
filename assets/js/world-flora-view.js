@@ -12,6 +12,12 @@
   const next = document.getElementById("floraNext");
   const pageEl = document.getElementById("floraPage");
   const nativeOnly = document.getElementById("floraNativeOnly");
+  const difficultySel = document.getElementById("floraDifficulty");
+  const waterSel = document.getElementById("floraWater");
+  const whereChips = Array.prototype.slice.call(document.querySelectorAll("[data-flora-where]"));
+  const catChips = Array.prototype.slice.call(document.querySelectorAll("[data-flora-cat]"));
+  let activeWhere = "all";
+  let activeCat = "All";
   const PAGE = 100;
   const BATCH = 50;
   const CACHE_KEY = "gardening.wikiSpecies.v1";
@@ -32,13 +38,16 @@
   /* Species names in the dataset often carry an author citation ("Oryza sativa L.").
      Wikipedia is usually titled with just the binomial, so trim it down. */
   function binomial(raw) {
-    const parts = String(raw || "").replace(/[?×]/g, " ").split(/\s+/).filter(Boolean);
+    const parts = String(raw || "").replace(/Ã/g, "").replace(/[?×—]/g, " ").split(/\s+/).filter(Boolean);
     if (!parts.length) return String(raw || "").trim();
-    let out = parts.slice(0, 2).join(" ");
+    const genus = parts[0].replace(/[.,]/g, "");
+    if (parts.length < 2) return genus;
+    if (/^[A-Z(]/.test(parts[1])) return genus; // author abbreviation, not an epithet
+    let out = genus + " " + parts[1].replace(/[.,()]/g, "");
     for (let i = 2; i < Math.min(parts.length, 5); i++) {
       const t = parts[i];
-      if (/^(subsp\.?|ssp\.?|var\.?)$/i.test(t)) {
-        out += " " + t.replace(/\.$/, "") + (parts[i + 1] ? " " + parts[i + 1].replace(/\.$/, "") : "");
+      if (/^(subsp|ssp|var|f)\.?$/i.test(t)) {
+        out += " " + t.replace(/\.$/, "") + (parts[i + 1] ? " " + parts[i + 1].replace(/[.,]/g, "") : "");
         break;
       }
       if (/^[A-Z]\.$/.test(t)) continue;
@@ -78,6 +87,31 @@
     return curated[norm(binomial(name))] || curated[norm(name)] || null;
   }
 
+  function waterBucket(w) {
+    const s = String(w || "").toLowerCase();
+    if (/daily|every day|keep .*moist|twice weekly/.test(s)) return "daily";
+    if (/2.?3|3.?4|every 3 days|every 2 days/.test(s)) return "2-4";
+    if (/weekly|7.?10|10.?14/.test(s)) return "weekly";
+    return "low";
+  }
+
+  function careType(c) {
+    if (c.category) return c.category;
+    const use = String(c.use || "").toLowerCase();
+    if (/fruit/.test(use)) return "Fruit";
+    if (/vegetable|food crop/.test(use)) return "Vegetables";
+    if (/spice|herb|medicin/.test(use)) return "Herbs";
+    if (/flower|ornamental/.test(use)) return "Flowers";
+    if (/tree|timber|shade/.test(use)) return "Trees & Shrubs";
+    return "Herbs";
+  }
+
+  function careWhere(c) {
+    if (c.where) return c.where;
+    const s = String((c.category || c.use || "") + " " + (c.botanical || "")).toLowerCase();
+    return /indoor|houseplant/.test(s) ? "indoor" : "outdoor";
+  }
+
   function detailFor(name) {
     const c = curatedFor(name);
     if (!c) return null;
@@ -102,17 +136,53 @@
     };
   }
 
+  /* Static enrichment is generated at build time for the first species of every
+     country, so those cards render instantly without any API call. */
+  const staticData = window.SPECIES_ENRICH || {};
+  const familyMap = window.SPECIES_FAMILIES || {};
+
+  function staticFor(name, country) {
+    const title = binomial(name);
+    const key = title.toLowerCase();
+    const genus = key.split(" ")[0];
+    const rec = staticData[key] || null;
+    const family = familyMap[genus] || "";
+    if (!rec && !family) return null;
+    let extract = rec && rec.d ? rec.d : "";
+    if (!extract && family) {
+      const genusName = genus.charAt(0).toUpperCase() + genus.slice(1);
+      extract = "A species of " + genusName + " in the " + family +
+        " family, recorded in " + country + " in open GBIF occurrence data.";
+    }
+    return {
+      title: rec && rec.t ? rec.t : title,
+      image: rec && rec.i ? rec.i : "",
+      extract: extract,
+      creditUrl: rec && rec.cu ? rec.cu : "",
+      creditTitle: rec && rec.cl ? rec.cl : ""
+    };
+  }
+
   function cardHTML(x, token) {
     const d = detailFor(x.name);
+    const s = d ? null : staticFor(x.name, x.country);
     const title = d ? d.botanical : binomial(x.name);
-    const display = d ? d.title : title;
-    const wikiLink = "https://en.wikipedia.org/w/index.php?search=" + encodeURIComponent(title);
-    const photoInner = d && d.image
-      ? `<img src="${esc(d.image)}" alt="${esc(display)}" loading="lazy" width="600" height="375">`
+    const display = d ? d.title : (s && s.title ? s.title : title);
+    const wikiLink = s && s.title
+      ? "https://en.wikipedia.org/wiki/" + encodeURIComponent(s.title.replace(/ /g, "_"))
+      : "https://en.wikipedia.org/w/index.php?search=" + encodeURIComponent(title);
+    const image = d && d.image ? d.image : (s && s.image ? s.image : "");
+    const photoInner = image
+      ? `<img src="${esc(image)}" alt="${esc(display)}" loading="lazy" width="600" height="375">` +
+        (s && s.image && s.creditUrl
+          ? `<a class="plant__credit" href="${esc(s.creditUrl)}" target="_blank" rel="noopener noreferrer" ` +
+            `title="${esc(s.creditTitle || "Photo source")}" aria-label="Image source for ${esc(title)}">ⓘ</a>`
+          : "")
       : `<span class="flora-photo-empty" aria-hidden="true">🌿</span>`;
+    const desc = d && d.tip ? d.tip : (s && s.extract ? s.extract : "Loading description…");
     return `
-      <article class="plant flora-card" data-wiki="${esc(title)}" data-gen="${token}" style="--tint:${esc((d && d.tint) || "#e3f0d8")}">
-        <div class="plant__photo ${d && d.image ? "" : "is-pending"}" data-photo>${photoInner}</div>
+      <article class="plant flora-card" data-static="${d || s ? "1" : "0"}" data-wiki="${esc(title)}" data-gen="${token}" style="--tint:${esc((d && d.tint) || "#e3f0d8")}">
+        <div class="plant__photo ${image ? "" : "is-pending"}" data-photo>${photoInner}</div>
         <div class="plant__top">
           <div class="plant__title">
             <h3>${esc(display)}</h3>
@@ -132,7 +202,7 @@
           </dl>
           <details class="plant__about">
             <summary>About this species</summary>
-            <p data-extract>${d && d.tip ? esc(d.tip) : "Loading description…"}</p>
+            <p data-extract>${esc(desc)}</p>
           </details>
           ${d && d.benefit && d.benefit !== d.tip
             ? `<details class="plant__benefit"><summary>✨ Benefits &amp; uses</summary><p>${esc(d.benefit)}</p></details>`
@@ -147,6 +217,7 @@
   function applyWiki(token) {
     if (token !== gen) return;
     grid.querySelectorAll('.flora-card[data-gen="' + token + '"]').forEach((card) => {
+      if (card.getAttribute("data-static") === "1") return;
       const title = card.getAttribute("data-wiki") || "";
       const rec = wiki[title.toLowerCase()];
       if (!rec) return;
@@ -178,7 +249,8 @@
     const targets = [];
     const seen = {};
     items.forEach((x) => {
-      if (detailFor(x.name)) return; // curated card already has a photo and care data
+      // Curated and pre-generated cards already have photos and descriptions.
+      if (detailFor(x.name) || staticFor(x.name, x.country)) return;
       const title = binomial(x.name);
       const key = title.toLowerCase();
       if (key && !wiki[key] && !seen[key]) { seen[key] = 1; targets.push({ key, title }); }
@@ -300,10 +372,25 @@
     } else {
       nativeSets[country] = nativeFor(country);
     }
+    const level = difficultySel ? difficultySel.value : "all";
+    const water = waterSel ? waterSel.value : "all";
+    const careActive = level !== "all" || water !== "all" || activeWhere !== "all" || activeCat !== "All";
     list = [].concat.apply([], pools).filter((x) => {
-      const matchesQuery = !q || x.name.toLowerCase().indexOf(q) !== -1 || x.country.toLowerCase().indexOf(q) !== -1;
+      const c = curatedFor(x.name);
+      const hay = x.name + " " + x.country + (c
+        ? " " + c.name + " " + c.botanical + " " + (c.category || c.use || "") + " " + (c.tip || c.benefit || "")
+        : "");
+      const matchesQuery = !q || hay.toLowerCase().indexOf(q) !== -1;
       const matchesNative = !nativeOnly || !nativeOnly.checked || nativeSets[x.country].has(x.name);
-      return matchesQuery && matchesNative;
+      if (!matchesQuery || !matchesNative) return false;
+      if (!careActive) return true;
+      // The refined care filters only apply to species with full care data.
+      if (!c) return false;
+      const inLevel = level === "all" || String(c.difficulty) === level;
+      const inWater = water === "all" || waterBucket(c.water) === water;
+      const inWhere = activeWhere === "all" || careWhere(c) === activeWhere;
+      const inCat = activeCat === "All" || careType(c) === activeCat;
+      return inLevel && inWater && inWhere && inCat;
     });
     const pages = Math.max(1, Math.ceil(list.length / PAGE));
     if (page >= pages) page = 0;
@@ -322,6 +409,18 @@
   countrySel.addEventListener("change", () => { page = 0; render(); });
   search.addEventListener("input", () => { page = 0; render(); });
   if (nativeOnly) nativeOnly.addEventListener("change", () => { page = 0; render(); });
+  if (difficultySel) difficultySel.addEventListener("change", () => { page = 0; render(); });
+  if (waterSel) waterSel.addEventListener("change", () => { page = 0; render(); });
+  whereChips.forEach((chip) => chip.addEventListener("click", () => {
+    activeWhere = chip.getAttribute("data-flora-where");
+    whereChips.forEach((c) => c.setAttribute("aria-pressed", String(c === chip)));
+    page = 0; render();
+  }));
+  catChips.forEach((chip) => chip.addEventListener("click", () => {
+    activeCat = chip.getAttribute("data-flora-cat");
+    catChips.forEach((c) => c.setAttribute("aria-pressed", String(c === chip)));
+    page = 0; render();
+  }));
   if (prev) prev.addEventListener("click", () => { if (page > 0) { page--; render(); } });
   if (next) next.addEventListener("click", () => { page++; render(); });
   render();
