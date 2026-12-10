@@ -185,12 +185,17 @@
     const wikiLink = s && s.title
       ? "https://en.wikipedia.org/wiki/" + encodeURIComponent(s.title.replace(/ /g, "_"))
       : "https://en.wikipedia.org/w/index.php?search=" + encodeURIComponent(title);
-    const image = d && d.image ? d.image : (s && s.image ? s.image : "");
+    const wd = window.WIKIDATA_PHOTOS && window.WIKIDATA_PHOTOS[title.toLowerCase()];
+    const image = d && d.image ? d.image : (s && s.image ? s.image : (wd ? wd.img : ""));
+    const creditUrl = s && s.image && s.creditUrl ? s.creditUrl : (wd ? wd.img : "");
+    const creditTitle = s && s.image && s.creditUrl
+      ? (s.creditTitle || "Photo source")
+      : (wd ? "Photo: Wikidata / Wikimedia Commons" : "Photo source");
     const photoInner = image
       ? `<img src="${esc(image)}" alt="${esc(display)}" loading="lazy" width="600" height="375">` +
-        (s && s.image && s.creditUrl
-          ? `<a class="plant__credit" href="${esc(s.creditUrl)}" target="_blank" rel="noopener noreferrer" ` +
-            `title="${esc(s.creditTitle || "Photo source")}" aria-label="Image source for ${esc(title)}">ⓘ</a>`
+        (creditUrl
+          ? `<a class="plant__credit" href="${esc(creditUrl)}" target="_blank" rel="noopener noreferrer" ` +
+            `title="${esc(creditTitle)}" aria-label="Image source for ${esc(title)}">ⓘ</a>`
           : "")
       : `<span class="flora-photo-empty" aria-hidden="true">🌿</span>`;
     const desc = d && d.tip ? d.tip : (s && s.extract ? s.extract : "Loading description…");
